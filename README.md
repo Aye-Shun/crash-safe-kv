@@ -38,8 +38,8 @@ It's a log-structured merge tree, the design behind LevelDB and RocksDB, cut dow
 
 1. **A write** goes to the end of a log file, which is synced, and into a sorted map in memory. Each record has a checksum, so one that was cut short is ignored.
 2. **When the log reaches 4 MB**, the map is written out as a sorted table that never changes again, and a new log begins.
-3. **The manifest** lists the files that count. It's replaced with a rename, so a crash leaves the old list or the new one. Files on neither list are deleted later.
-4. **Merging** keeps the number of tables small. A new table absorbs its newer neighbors unless they're more than twice its size. Merging uses a heap of the next key from each table, so it never loads a whole table.
+3. **The manifest** lists the files that count. It's replaced with a rename, so a crash leaves the old list or the new one. Files that aren't listed are deleted later.
+4. **Merging** keeps the number of tables small. A new table absorbs the ones before it until it meets one more than twice its size. Merging uses a heap of the next key from each table, so it never loads a whole table.
 5. **A read** looks in memory, then in each table from newest to oldest. A Bloom filter skips about 99% of the tables that don't have the key. For the rest, a binary search of the index finds the one 4 KB block to read.
 
 A deleted key is a record too. It can only be dropped when the oldest table is part of the merge. Any earlier and an old value underneath would come back.
