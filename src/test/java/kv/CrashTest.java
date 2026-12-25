@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 /** Cuts the power at every step of many runs, and checks what the store holds afterwards. */
 class CrashTest {
-    private static final int RUNS = 200;
+    static final int RUNS = 200;
     private static final int WRITES = 40;
 
     private record Result(long crashes, long failures, String firstFailure) {}
@@ -87,7 +87,7 @@ class CrashTest {
         return new Result(problems.size(), failures.size(), failures.isEmpty() ? null : failures.getFirst());
     }
 
-    private static int stepsWithoutACrash(int seed) {
+    static int stepsWithoutACrash(int seed) {
         try {
             var disk = new FakeDisk();
             new Workload(new Random(seed)).run(new Store(disk, Workload.LOG_LIMIT), WRITES);
@@ -98,7 +98,7 @@ class CrashTest {
     }
 
     /** Crashes at one step, recovers, carries on, and soon crashes again. Returns what went wrong, or nothing. */
-    private static String crashAt(int seed, int step, Set<Sync> skipped) {
+    static String crashAt(int seed, int step, Set<Sync> skipped) {
         String where = "run " + seed + ", step " + step + ": ";
         var workload = new Workload(new Random(seed));
         var random = new Random(seed * 100_003L + step);

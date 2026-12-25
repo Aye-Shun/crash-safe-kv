@@ -2,6 +2,10 @@
 
 A small key-value database in Java with no dependencies. Once a write returns, a crash or power cut can't undo it. The tests check that by cutting the power at every step.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/crashes-dark.png"><img src="docs/crashes-light.png" alt="Six maps of 37,236 simulated crashes each. With nothing skipped, no crash loses data. Skipping any one of the five syncs loses data, from 1,223 crashes to 36,977. The numbers are in the table below."></picture>
+
+Each dot is one simulated power cut. Each row is one run, from its first step to its last. Orange dots lost or damaged data. The first map is the real store, and each of the others leaves out one safety step.
+
 ```java
 try (var store = Store.open(Path.of("data"))) {
     store.put("user:1", "Ada");
@@ -27,6 +31,8 @@ The store syncs in five places. Skipping any one of them loses data:
 | The new manifest | 36,977 of 37,236 |
 | The folder, before the manifest is renamed | 1,223 of 37,236 |
 | The folder, after the manifest is renamed | 20,915 of 37,236 |
+
+The picture at the top shows the same crashes. [`CrashPicture.java`](src/test/java/kv/CrashPicture.java) draws it.
 
 The fourth one is easy to miss. Without it the manifest can point to a table whose name never reached the disk, and that shows up in only 3% of crashes.
 
